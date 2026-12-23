@@ -1,0 +1,2 @@
+Test Case ID,Requirement ID,Scenario ID,Module,Title,Priority,Preconditions,Test Data,Steps,Expected Result,Actual Result,Status,Execution Date,Executed By,Defect ID,Evidence
+TC-ACC-001,REQ-ACC-001,TS-ACC-001,Account,Login with valid credentials,High,Active user exists,Synthetic valid credentials,"Open login; enter credentials; submit","User is authenticated",,Not Executed,,,, 

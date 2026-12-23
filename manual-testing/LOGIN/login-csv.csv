@@ -1,0 +1,84 @@
+ID	Titre	Exigence	Priorité	Type	Automatisation	Préconditions	Données	Étapes	Résultat attendu	Preuve à joindre	Date d'exécution	Résultat réel	Statut	Bug	ID Qase
+LOGIN-TC-025	Une page protégée n'est pas accessible sans connexion	"RP1 ; note du porteur ; observation du porteur (preuve à joindre)"	P1	Negative	Candidat	"P-ENV ; visiteur non connecté"	URL /account	1. Ouvrir directement /account	"Aucune donnée de compte affichée ; redirection vers la page de connexion"	Capture avec l'URL finale			Non exécuté		
+LOGIN-TC-017	Un compte désactivé ne peut pas se connecter	"LOGIN-AC06 ; ADM-AC07"	P1	Negative	"Non adapté (action admin manuelle ; le schéma API UserRequest n'expose pas le champ d'activation)"	"P-ENV ; P-USER (compte neuf) ; P-DEMO"	TU_EMAIL, TU_PWD	"1. Se connecter avec le compte admin de démonstration et ouvrir la gestion des utilisateurs
+2. Désactiver uniquement le compte client créé pour ce test (bascule « Enabled »), puis se déconnecter
+3. Tenter de se connecter avec TU_EMAIL, TU_PWD valides"	"Message « Account disabled. » ; utilisateur non authentifié"	Captures : bascule « Enabled » désactivée, message obtenu			Non exécuté		
+LOGIN-TC-016	Un compte admin n'est jamais verrouillé	"LOGIN-AC05 ; REQ-Q01"	P1	Negative	Non adapté sur l'environnement public : exécution sur instance locale uniquement (contrainte C6)	"P-ENV ; compte admin non partagé, disponible seulement sur une instance locale (D-04)"	5 mots de passe erronés, puis le bon	"1. Cinq tentatives avec un mauvais mot de passe
+2. Une tentative valide"	"Aucun verrouillage ; connexion réussie"	Captures des 6 tentatives (instance locale)			Non exécuté		
+LOGIN-TC-020	Un code TOTP valide authentifie l'utilisateur	LOGIN-AC08	P1	Positive	Non adapté (manuel, D-13)	P-TOTP	Code courant de l'application	"1. Faire LOGIN-TC-019 jusqu'au champ de code
+2. Saisir le code courant
+3. Valider"	Authentification complète et redirection vers /account	Capture de /account après la saisie du code			Non exécuté		
+LOGIN-TC-021	Un code TOTP incorrect est refusé	LOGIN-AC09	P1	Negative	Non adapté (manuel, D-13)	P-TOTP	Code courant dont un chiffre est modifié	"1. Faire LOGIN-TC-019 jusqu'au champ de code
+2. Saisir le code modifié
+3. Valider"	"Message « Invalid TOTP » ; utilisateur non authentifié"	Capture du message			Non exécuté		
+LOGIN-TC-002	Un client se connecte et arrive sur son compte	LOGIN-AC02	P1	Positive	Candidat (compte créé par API)	"P-ENV ; P-USER ; non connecté"	TU_EMAIL, TU_PWD	"1. Ouvrir la page de connexion
+2. Saisir l'e-mail et le mot de passe
+3. Valider"	"Connexion réussie sans message d'erreur ; utilisateur authentifié et redirigé vers /account"	Capture de /account avec l'URL visible			Non exécuté		
+LOGIN-TC-026	Un client ne peut pas accéder à l'administration	"RP1 ; LOGIN-AC02 ; ADM-AC01"	P1	Negative	Candidat	"P-ENV ; P-USER (rôle client), connecté"	"URL /admin/dashboard ; jeton client utilisé dans Postman pour GET /reports/total-sales-of-years"	"1. Ouvrir /admin/dashboard dans le navigateur avec le compte client connecté
+2. Dans Postman, appeler GET /reports/total-sales-of-years avec le token du compte client"	Étape 1 : tableau de bord non affiché (refus ou redirection, à observer). Étape 2 : refus (401 ou 403, à observer), aucune donnée de ventes	"Capture de l'interface ; export Postman du rapport"			Non exécuté		
+LOGIN-TC-012	Sous le seuil : 2 échecs ne verrouillent pas	"LOGIN-AC04 ; REQ-Q01"	P1	Boundary	Candidat	"P-ENV ; P-USER (compte neuf)"	BAD_PWD ×2, puis TU_PWD	"1. Deux tentatives avec BAD_PWD
+2. Une tentative avec TU_PWD"	"Les deux premières échouent avec « Invalid email or password » ; la troisième réussit"	Captures des 3 tentatives (ou export Postman)			Non exécuté		
+LOGIN-TC-005	Mot de passe erroné refusé	LOGIN-AC03	P1	Negative	Candidat	"P-ENV ; P-USER"	TU_EMAIL, BAD_PWD	"1. Saisir les données
+2. Valider"	"Message « Invalid email or password » ; pas de redirection ; pas de session"	Capture du message avec l'URL			Non exécuté		
+LOGIN-TC-014	Le verrouillage renvoie HTTP 423 (API)	"LOGIN-AC04 ; API-USER-03 ; REQ-Q01"	P1	Boundary	Candidat (Postman)	"P-ENV ; P-USER (compte neuf)"	BAD_PWD ×3, puis TU_PWD	"1. Trois POST /users/login avec BAD_PWD (noter les statuts)
+2. Un POST /users/login avec TU_PWD"	Étape 2 : HTTP 423, pas de jeton. Statut de la 3e réponse : à observer	Export Postman des 4 réponses			Non exécuté		
+LOGIN-TC-028	Le rafraîchissement du jeton délivre un nouveau jeton	"API-USER-08 ; REQ-Q20"	P2	Positive	Candidat (Postman)	"P-ENV ; P-USER ; jeton obtenu"	Jeton du compte	"1. GET /users/refresh avec le jeton
+2. GET /users/me avec le nouveau jeton
+3. GET /users/me avec l'ancien jeton"	Étape 1 : HTTP 200 avec access_token, token_type, expires_in. Étape 2 : HTTP 200. Étape 3 : à observer (validité de l'ancien jeton non spécifiée)	Export Postman des 3 requêtes			Non exécuté		
+LOGIN-TC-008	Le mot de passe est sensible à la casse	LOGIN-AC03 (comportement standard)	P3	Negative	Candidat	"P-ENV ; P-USER"	"TU_EMAIL ; TU_PWD avec la casse modifiée"	"1. Saisir
+2. Valider"	Refus avec « Invalid email or password »	Capture du message			Non exécuté		
+LOGIN-TC-015	Le compteur d'échecs se remet à zéro après une connexion réussie	"LOGIN-AC04 ; REQ-Q01"	P2	Boundary	Candidat	"P-ENV ; P-USER (compte neuf)"	BAD_PWD ×2, TU_PWD, puis BAD_PWD ×2 et TU_PWD	"1. Effectuer deux tentatives échouées
+2. Se connecter avec TU_PWD (connexion réussie)
+3. Se déconnecter
+4. Effectuer deux nouvelles tentatives échouées
+5. Tenter une nouvelle connexion avec TU_PWD"	"La dernière tentative réussit si la connexion réussie remet bien le compteur d'échecs à zéro. La déconnexion est une étape de séquence, pas la cause supposée de la remise à zéro ; tout écart est à qualifier « à clarifier » (REQ-Q01)"	Captures de chaque étape (ou export Postman)			Non exécuté		
+LOGIN-TC-019	Le code TOTP est demandé après des identifiants valides	"LOGIN-AC07 ; REQ-Q13"	P1	Positive	Non adapté (manuel, D-13)	P-TOTP	TU_EMAIL, TU_PWD	"1. Saisir e-mail et mot de passe valides
+2. Valider
+3. Tenter d'ouvrir /account sans saisir de code"	"Champ de code à 6 chiffres affiché ; utilisateur pas encore authentifié (accès à /account impossible)"	"Capture du champ de code ; capture de l'accès refusé à /account"			Non exécuté		
+LOGIN-TC-011	L'API rejette un corps invalide	"API-USER-03 ; REQ-Q29"	P2	Negative	Candidat (Postman)	P-ENV	"(a) sans password
+(b) sans email
+(c) corps vide
+(d) JSON mal formé"	Pour chaque jeu : 1. POST /users/login	"Pas de jeton ; statut de la famille 4xx, jamais 5xx (code exact à observer)"	Export Postman des 4 jeux (statut et corps)			Non exécuté		
+LOGIN-TC-024	L'API refuse un appel sans jeton valide	"RP1 ; API-USER-06"	P1	Negative	Candidat (Postman)	P-ENV	"(a) aucun en-tête
+(b) jeton mal formé
+(c) jeton valide dont un caractère est modifié"	Pour chaque jeu : 1. GET /users/me	"HTTP 401 avec le message « Unauthorized » (schéma UnauthorizedResponse) ; aucune donnée de compte"	Export Postman des 3 requêtes			Non exécuté		
+LOGIN-TC-010	L'API ne délivre pas de jeton pour des identifiants erronés	"LOGIN-AC03 ; API-USER-03 ; REQ-Q29"	P1	Negative	Candidat (Postman)	"P-ENV ; P-USER"	TU_EMAIL, BAD_PWD	1. POST /users/login	"Pas de champ access_token ; statut différent de 200 (code exact à observer, REQ-Q29, seul 200 est documenté) ; aucune donnée sensible dans le corps"	Export Postman (statut et corps)			Non exécuté		
+LOGIN-TC-004	L'API délivre un jeton pour des identifiants valides	"LOGIN-AC02 ; API-USER-03, API-USER-06"	P1	Positive	Candidat (Postman)	"P-ENV ; P-USER"	Corps JSON {email: TU_EMAIL, password: TU_PWD}	"1. POST /users/login avec ce corps
+2. Utiliser le jeton reçu sur GET /users/me"	"Étape 1 : HTTP 200 ; corps avec access_token (chaîne non vide), token_type = « Bearer », expires_in (nombre). Étape 2 : HTTP 200 ; l'e-mail retourné correspond exactement à celui du compte authentifié"	Export Postman des 2 requêtes (statut et corps, jeton masqué)			Non exécuté		
+LOGIN-TC-003	L'admin de démonstration arrive sur le tableau de bord	LOGIN-AC02	P1	Positive	Candidat	"P-ENV ; P-DEMO"	DEMO_ADMIN_EMAIL, DEMO_ADMIN_PWD	"1. Ouvrir la page de connexion
+2. Saisir les identifiants admin
+3. Valider
+4. Vérifier l'accès au tableau de bord
+5. Se déconnecter sans rien modifier"	"Utilisateur authentifié et redirigé vers /admin/dashboard ; tableau de bord accessible ; déconnexion effectuée sans modification de données"	Capture de /admin/dashboard avec l'URL visible			Non exécuté		
+LOGIN-TC-018	La réactivation rétablit l'accès	"LOGIN-AC06 ; ADM-AC07"	P2	Boundary	Non adapté (manuel)	"P-ENV ; P-USER (compte neuf) ; P-DEMO"	TU_EMAIL, TU_PWD	"1. Se connecter avec le compte admin de démonstration et ouvrir la gestion des utilisateurs
+2. Désactiver uniquement le compte client créé pour ce test (bascule « Enabled »), puis enregistrer
+3. Réactiver le même compte, puis enregistrer
+4. Se déconnecter du compte admin
+5. Se connecter avec TU_EMAIL, TU_PWD"	Connexion réussie et redirection vers /account	Captures : bascule désactivée puis réactivée, connexion réussie			Non exécuté		
+LOGIN-TC-001	La page de connexion affiche le formulaire	LOGIN-AC01	P2	Positive	Candidat	"P-ENV ; visiteur non connecté"	—	1. Accéder à la page de connexion depuis la navigation	Champs e-mail et mot de passe, bouton de validation et bouton « Sign in with Google » visibles	Capture de la page de connexion			Non exécuté		
+LOGIN-TC-027	La déconnexion API invalide le jeton	"API-USER-07 ; REQ-Q20"	P2	Positive	Candidat (Postman)	"P-ENV ; P-USER ; jeton obtenu"	Jeton du compte	"1. GET /users/logout avec le jeton
+2. GET /users/me avec le même jeton"	Étape 1 : HTTP 200 (« Successfully logged out » d'après le spec). Étape 2 : HTTP 401	Export Postman des 2 requêtes			Non exécuté		
+LOGIN-TC-029	La déconnexion (interface) termine la session	REQ-Q20 (comportement standard)	P2	Regression	Candidat	"P-ENV ; P-USER, connecté"	—	"1. Se déconnecter depuis le menu du compte
+2. Ouvrir /account
+3. Utiliser le bouton « Retour » du navigateur"	"Retour à un état non connecté ; /account inaccessible ; aucune donnée de compte affichée après « Retour »"	Captures des 3 étapes			Non exécuté		
+LOGIN-TC-007	Entrées vides ou mal formées	"LOGIN-AC03 ; REQ-Q29"	P2	Negative	Candidat	"P-ENV ; compte neuf par jeu de données"	"(a) e-mail vide + mot de passe valide
+(b) e-mail valide + mot de passe vide
+(c) deux champs vides
+(d) e-mail sans « @ » (ex. abc)"	"Pour chaque jeu : 1. Saisir
+2. Valider"	Aucune authentification, aucune redirection. Message ou validation du formulaire : à observer (non spécifié, REQ-Q29)	Capture de chaque jeu de données (message ou validation)			Non exécuté		
+LOGIN-TC-006	E-mail inconnu : même message qu'un mot de passe erroné	"LOGIN-AC03 ; REQ-Q29"	P1	Negative	Candidat	P-ENV	UNKNOWN_EMAIL, mot de passe quelconque	"1. Saisir les données
+2. Valider
+3. Comparer le message avec celui de LOGIN-TC-005"	Message « Invalid email or password », identique mot pour mot à celui de LOGIN-TC-005 (aucune indication sur l'existence du compte)	"Capture du message ; texte copié des deux cas (005 et 006)"			Non exécuté		
+LOGIN-TC-023	Connexion avec Google	"LOGIN-AC10 ; REQ-Q13"	P3	Positive	Non adapté (tiers externe, D-13)	"P-ENV ; compte Google dédié aux tests, non partagé"	Compte Google dédié aux tests	"1. Cliquer « Sign in with Google »
+2. Vérifier les dimensions de la fenêtre
+3. S'authentifier auprès de Google"	"Fenêtre de 500 × 400 pixels ; en cas de succès, utilisateur connecté et redirigé vers /account"	Capture de la fenêtre (taille) et de la page obtenue			Non exécuté		
+LOGIN-TC-022	Codes TOTP de format incorrect	"LOGIN-AC07 ; LOGIN-AC09"	P2	Negative	Non adapté (manuel, D-13)	P-TOTP (compte neuf par jeu)	"(a) 5 chiffres
+(b) 7 chiffres
+(c) lettres
+(d) champ vide"	"Pour chaque jeu : 1. Faire LOGIN-TC-019 jusqu'au champ de code
+2. Saisir et valider"	Aucune authentification. Message ou validation du champ : à observer (non spécifié)	Capture de chaque jeu			Non exécuté		
+LOGIN-TC-009	Caractères spéciaux dans les champs	LOGIN-AC03 (contrôle de base des entrées)	P2	Negative	Candidat	"P-ENV ; compte neuf par jeu"	"(a) e-mail ' OR '1'='1
+(b) mot de passe <script>alert(1)</script>"	"Pour chaque jeu : 1. Saisir
+2. Valider"	"Aucune authentification ; pas d'erreur serveur (5xx) ; aucun script exécuté (pas d'alerte) ; message d'échec de même famille"	Capture de chaque jeu (absence d'alerte et d'erreur serveur)			Non exécuté		
+LOGIN-TC-013	Après 3 échecs consécutifs, le compte est verrouillé (interface)	"LOGIN-AC04 ; REQ-Q01"	P1	Boundary	Candidat	"P-ENV ; P-USER (compte neuf)"	BAD_PWD ×3, puis TU_PWD	"1. Effectuer trois tentatives avec BAD_PWD, en notant le message et le statut de la 3e
+2. Tenter une connexion avec TU_PWD"	"La tentative suivante, avec TU_PWD, est refusée avec « Account locked, too many failed attempts. Please contact the administrator. » ; aucune connexion n'est établie. Message de la 3e tentative : à observer (non spécifié)"	Captures de la 3e et de la 4e tentative			Non exécuté		
