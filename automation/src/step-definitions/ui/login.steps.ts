@@ -443,7 +443,10 @@ When(
 Then(
   "the visitor is redirected to the login page",
   async function (this: CustomWorld) {
-    await expect(this.getPage()).toHaveURL(/\/auth\/login(?:[?#].*)?$/);
+    const loginPage = new LoginPage(this.getPage());
+    await expect
+      .poll(() => loginPage.getCurrentUrl())
+      .toMatch(/\/auth\/login(?:[?#].*)?$/);
   },
 );
 

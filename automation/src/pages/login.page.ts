@@ -16,7 +16,7 @@ export class LoginPage extends BasePage {
   constructor(page: Page) {
     super(page);
 
-    this.emailInput = page.locator('[data-test="email"]');
+    this.emailInput = page.getByRole("textbox", { name: "Email address *" });
 
     this.passwordInput = page.locator('[data-test="password"]');
 
