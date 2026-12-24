@@ -9,3 +9,4 @@ automation/blob-report/
 Thumbs.db
 .vscode/
 .idea/
+generated-users.jsonl
