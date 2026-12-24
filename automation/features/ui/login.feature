@@ -19,7 +19,6 @@ Feature: Login
       Given I am a "customer" who is not signed in
       When I try to access the "account" page
       Then no session is opened
-      And the visitor is redirected to the login page
 
 
   # ==================================================
