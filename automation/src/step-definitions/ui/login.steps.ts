@@ -66,7 +66,7 @@ Given("a registered customer", async function (this: CustomWorld) {
 When("open the login page", async function (this: CustomWorld) {
   const loginPage = new LoginPage(this.getPage());
 
-  await loginPage.open();
+  await loginPage.open(requiredEnv("BASE_URL"));
 });
 
 // ==================================================

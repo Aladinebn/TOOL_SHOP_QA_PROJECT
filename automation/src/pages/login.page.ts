@@ -42,8 +42,7 @@ export class LoginPage extends BasePage {
   }
 
   // Open login page
-  async open(): Promise<void> {
-    const baseUrl = process.env.BASE_URL;
+  async open(baseUrl: string): Promise<void> {
     if (!baseUrl) {
       throw new Error("BASE_URL is not configured");
     }
