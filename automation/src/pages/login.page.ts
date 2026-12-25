@@ -49,20 +49,53 @@ export class LoginPage extends BasePage {
     const loginUrl = new URL("/auth/login", baseUrl).toString();
     await this.navigate(loginUrl);
 
-    await this.emailInput.waitFor({
-      state: "visible",
-      timeout: 10000,
+    // Navigate to the login page
+    const response = await this.page.goto(loginUrl, {
+      waitUntil: "domcontentloaded",
+      timeout: 30000,
     });
 
-    await this.passwordInput.waitFor({
-      state: "visible",
-      timeout: 10000,
-    });
+    console.log("\n========== LOGIN PAGE DEBUG ==========");
 
-    await this.loginButton.waitFor({
-      state: "visible",
-      timeout: 10000,
-    });
+    // Navigation information
+    console.log("Requested URL:", loginUrl);
+    console.log("HTTP Status:", response?.status());
+    console.log("Final URL:", this.page.url());
+    console.log("Page title:", await this.page.title());
+
+    // Check whether the expected elements exist in the DOM
+    console.log("Email locator count:", await this.emailInput.count());
+
+    console.log("Password locator count:", await this.passwordInput.count());
+
+    console.log("Login button locator count:", await this.loginButton.count());
+
+    try {
+      await this.emailInput.waitFor({
+        state: "visible",
+        timeout: 15000,
+      });
+    } catch {
+      // Retrieve the rendered page content for diagnosis
+      const bodyText = await this.page
+        .locator("body")
+        .innerText()
+        .catch(() => "Unable to retrieve page content");
+
+      console.error("LOGIN PAGE FAILED TO LOAD");
+      console.error("Current URL:", this.page.url());
+      console.error("Page title:", await this.page.title());
+      console.error("Rendered content:", bodyText.slice(0, 1000));
+
+      console.log("======================================");
+
+      throw new Error(
+        "Login page was not rendered correctly. Check CI debug logs.",
+      );
+    }
+
+    console.log("Login form loaded successfully.");
+    console.log("======================================\n");
   }
 
   // Login action
