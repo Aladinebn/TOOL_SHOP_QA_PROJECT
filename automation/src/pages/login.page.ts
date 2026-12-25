@@ -16,7 +16,7 @@ export class LoginPage extends BasePage {
   constructor(page: Page) {
     super(page);
 
-    this.emailInput = this.page.locator('input[data-test="email"]');
+    this.emailInput = page.getByRole("textbox", { name: "Email address *" });
 
     this.passwordInput = page.locator('[data-test="password"]');
 
@@ -49,6 +49,21 @@ export class LoginPage extends BasePage {
     }
     const loginUrl = new URL("/auth/login", baseUrl).toString();
     await this.navigate(loginUrl);
+
+    await this.emailInput.waitFor({
+      state: "visible",
+      timeout: 10000,
+    });
+
+    await this.passwordInput.waitFor({
+      state: "visible",
+      timeout: 10000,
+    });
+
+    await this.loginButton.waitFor({
+      state: "visible",
+      timeout: 10000,
+    });
   }
 
   // Login action
