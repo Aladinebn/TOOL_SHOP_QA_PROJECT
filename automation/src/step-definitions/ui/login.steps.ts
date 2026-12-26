@@ -102,7 +102,9 @@ Then(
       return;
     }
 
-    await expect(loginPage.errorMessage).toHaveText(expectedMessage);
+    await expect(loginPage.errorMessage).toHaveText(expectedMessage, {
+      timeout: 5000,
+    });
   },
 );
 

@@ -6,7 +6,7 @@ export class LoginPage extends BasePage {
   readonly passwordInput: Locator;
   readonly loginButton: Locator;
   readonly errorMessage: Locator;
-  //readonly googleLoginButton: Locator;
+  readonly googleLoginButton: Locator;
   readonly emailErrorMessage: Locator;
   readonly passwordErrorMessage: Locator;
   readonly logoutButton: Locator;
@@ -23,6 +23,8 @@ export class LoginPage extends BasePage {
     this.loginButton = page.locator('[data-test="login-submit"]');
 
     this.logoutButton = page.locator('[data-test="nav-sign-out"]');
+
+    // this.googleLoginButton = page.getByRole("button", { name: "Sign in with Google" });
 
     this.emailErrorMessage = page.locator('[data-test="email-error"]');
 
@@ -44,54 +46,6 @@ export class LoginPage extends BasePage {
     }
     const loginUrl = new URL("/auth/login", baseUrl).toString();
     await this.navigate(loginUrl);
-
-    // Navigate to the login page
-    const response = await this.page.goto(loginUrl, {
-      waitUntil: "domcontentloaded",
-      timeout: 30000,
-    });
-
-    console.log("\n========== LOGIN PAGE DEBUG ==========");
-
-    // Navigation information
-    console.log("Requested URL:", loginUrl);
-    console.log("HTTP Status:", response?.status());
-    console.log("Final URL:", this.page.url());
-    console.log("Page title:", await this.page.title());
-
-    // Check whether the expected elements exist in the DOM
-    console.log("Email locator count:", await this.emailInput.count());
-
-    console.log("Password locator count:", await this.passwordInput.count());
-
-    console.log("Login button locator count:", await this.loginButton.count());
-
-    try {
-      await this.emailInput.waitFor({
-        state: "visible",
-        timeout: 15000,
-      });
-    } catch {
-      // Retrieve the rendered page content for diagnosis
-      const bodyText = await this.page
-        .locator("body")
-        .innerText()
-        .catch(() => "Unable to retrieve page content");
-
-      console.error("LOGIN PAGE FAILED TO LOAD");
-      console.error("Current URL:", this.page.url());
-      console.error("Page title:", await this.page.title());
-      console.error("Rendered content:", bodyText.slice(0, 1000));
-
-      console.log("======================================");
-
-      throw new Error(
-        "Login page was not rendered correctly. Check CI debug logs.",
-      );
-    }
-
-    console.log("Login form loaded successfully.");
-    console.log("======================================\n");
   }
 
   // Login action
