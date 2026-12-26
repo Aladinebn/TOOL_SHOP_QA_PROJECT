@@ -50,9 +50,20 @@ export class LoginPage extends BasePage {
 
   // Login action
   async signIn(email: string, password: string): Promise<void> {
-    await this.fill(this.emailInput, email);
-    await this.fill(this.passwordInput, password);
-    await this.click(this.loginButton);
+    await this.emailInput.fill(email);
+    await this.passwordInput.fill(password);
+
+    const [response] = await Promise.all([
+      this.page.waitForResponse(
+        (response) =>
+          response.request().method() === "POST" &&
+          new URL(response.url()).pathname.endsWith("/users/login"),
+        { timeout: 15000 },
+      ),
+      this.loginButton.click(),
+    ]);
+
+    console.log(`[LOGIN] HTTP ${response.status()} - ${response.url()}`);
   }
 
   //logout action
