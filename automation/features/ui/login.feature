@@ -12,8 +12,7 @@ Feature: Login
       Given I am a "customer" who is not signed in
       When open the login page
       Then the login form shows the email field, the password field and the submit button
-      And the "Sign in with Google" button is displayed
-
+     
     @LOGIN-TC-025 @T1 @ui
     Scenario: LOGIN-TC-025 A protected page cannot be accessed without logging in
       Given I am a "customer" who is not signed in

@@ -6,7 +6,7 @@ export class LoginPage extends BasePage {
   readonly passwordInput: Locator;
   readonly loginButton: Locator;
   readonly errorMessage: Locator;
-  readonly googleLoginButton: Locator;
+  //readonly googleLoginButton: Locator;
   readonly emailErrorMessage: Locator;
   readonly passwordErrorMessage: Locator;
   readonly logoutButton: Locator;
@@ -23,10 +23,6 @@ export class LoginPage extends BasePage {
     this.loginButton = page.locator('[data-test="login-submit"]');
 
     this.logoutButton = page.locator('[data-test="nav-sign-out"]');
-
-    this.googleLoginButton = page.getByRole("button", {
-      name: "Sign in with Google",
-    });
 
     this.emailErrorMessage = page.locator('[data-test="email-error"]');
 

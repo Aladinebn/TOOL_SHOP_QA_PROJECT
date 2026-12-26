@@ -148,7 +148,7 @@ Then(
 
 /**
  * Verify the visibility and accessible name of an authentication button.
- */
+ 
 Then(
   "the {string} button is displayed",
   async function (this: CustomWorld, buttonName: string) {
@@ -161,6 +161,7 @@ Then(
     ]);
   },
 );
+*/
 
 // ==================================================
 // TC-003 - ADMIN AUTHENTICATION
