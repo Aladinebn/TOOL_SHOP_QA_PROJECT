@@ -16,7 +16,7 @@ jobs:
   ui-tests:
     name: Cucumber UI Automation
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     defaults:
       run:
@@ -25,13 +25,15 @@ jobs:
     env:
       CI: "true"
 
-      # Application configuration
+      # Local Toolshop environment started by Docker Compose
       BASE_URL: ${{ vars.BASE_URL }}
       API_URL: ${{ vars.API_URL }}
+      SPRINT: sprint5
+      DISABLE_LOGGING: "false"
 
       # Browser configuration
       HEADLESS: "true"
-      LOCALE: "en-US"
+      LOCALE: en-US
 
       # Test credentials
       TU_PWD: ${{ secrets.TU_PWD }}
@@ -41,49 +43,184 @@ jobs:
       # Expected authentication message
       DEFAULT_LOGIN_ERROR_MESSAGE: ${{ vars.DEFAULT_LOGIN_ERROR_MESSAGE }}
 
-      # Administrator credentials
+      # Administrator credentials for the locally seeded Toolshop database
       DEMO_ADMIN_EMAIL: ${{ secrets.DEMO_ADMIN_EMAIL }}
       DEMO_ADMIN_PASSWORD: ${{ secrets.DEMO_ADMIN_PASSWORD }}
 
     steps:
-      # 1. Checkout repository
-      - name: Checkout repository
-        uses: actions/checkout@v6
+      # 1. Checkout the QA automation repository
+      - name: Checkout QA automation repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      # 2. Setup Node.js
+      # 2. Checkout Toolshop into a sibling folder of automation/
+      - name: Checkout Toolshop application
+        uses: actions/checkout@v7
+        with:
+          repository: testsmith-io/practice-software-testing
+          ref: main
+          path: practice-software-testing
+          persist-credentials: false
+
+      # 3. Setup Node.js
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: automation/package-lock.json
 
-      # 3. Install dependencies
+      # 4. Install automation dependencies
       - name: Install dependencies
         run: npm ci
 
-      # 4. Install Chromium and system dependencies
+      # 5. Install Chromium and system dependencies
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      # 5. Validate TypeScript
+      # 6. Validate TypeScript before starting the application stack
       - name: TypeScript validation
         run: npm run typecheck
 
-      # 6. Prepare report directory
+      # 7. Start the local AUT (includes MailCatcher used by registration)
+      - name: Start Toolshop with Docker Compose
+        working-directory: practice-software-testing
+        run: docker compose up --build -d
+
+      # 8. Wait until MariaDB and the Composer one-shot container are ready
+      - name: Wait for Toolshop infrastructure
+        working-directory: practice-software-testing
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          echo "Waiting for MariaDB..."
+          for attempt in $(seq 1 60); do
+            if docker compose exec -T mariadb mariadb-admin ping \
+              --host=127.0.0.1 --user=root --password=root --silent >/dev/null 2>&1; then
+              echo "MariaDB is ready."
+              break
+            fi
+
+            if [ "$attempt" -eq 60 ]; then
+              echo "MariaDB did not become ready in time."
+              docker compose logs --no-color --tail=150 mariadb
+              exit 1
+            fi
+
+            sleep 2
+          done
+
+          echo "Waiting for Composer dependencies..."
+          composer_container="$(docker compose ps --all --quiet composer | head -n 1)"
+          if [ -z "$composer_container" ]; then
+            echo "Composer container was not created."
+            docker compose ps --all
+            exit 1
+          fi
+
+          composer_finished=false
+          for attempt in $(seq 1 150); do
+            composer_status="$(docker inspect --format='{{.State.Status}}' "$composer_container")"
+
+            if [ "$composer_status" = "exited" ]; then
+              composer_exit_code="$(docker inspect --format='{{.State.ExitCode}}' "$composer_container")"
+              if [ "$composer_exit_code" != "0" ]; then
+                echo "Composer install failed with exit code $composer_exit_code."
+                docker compose logs --no-color composer
+                exit 1
+              fi
+
+              composer_finished=true
+              echo "Composer dependencies are ready."
+              break
+            fi
+
+            sleep 2
+          done
+
+          if [ "$composer_finished" != "true" ]; then
+            echo "Composer did not finish in time."
+            docker compose logs --no-color --tail=150 composer
+            exit 1
+          fi
+
+      # 9. Ensure Laravel can write logs/cache, then initialize the database
+      - name: Prepare Laravel and seed database
+        working-directory: practice-software-testing
+        run: |
+          docker compose exec -T -u root laravel-api sh -c '
+            mkdir -p /var/www/storage/logs /var/www/bootstrap/cache &&
+            touch /var/www/storage/logs/laravel.log &&
+            chown -R 1000:82 /var/www/storage /var/www/bootstrap/cache &&
+            chmod -R ug+rwX /var/www/storage /var/www/bootstrap/cache
+          '
+
+          docker compose exec -T laravel-api php artisan migrate:fresh --seed
+
+      # 10. Wait for the Angular UI and API HTTP server
+      - name: Wait for Toolshop application
+        working-directory: practice-software-testing
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          echo "Waiting for Angular UI and Laravel API..."
+          for attempt in $(seq 1 120); do
+            ui_status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 5 http://localhost:4200/ || true)"
+            api_status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 5 http://localhost:8091/status || true)"
+
+            if [ "$ui_status" = "200" ] && [ "$api_status" = "200" ]; then
+              echo "Angular UI is ready (HTTP $ui_status)."
+              echo "Laravel API health endpoint is ready (HTTP $api_status)."
+              exit 0
+            fi
+
+            echo "Attempt $attempt/120 - UI: $ui_status, API: $api_status"
+            sleep 5
+          done
+
+          echo "Toolshop did not become ready in time."
+          docker compose ps
+          docker compose logs --no-color --tail=200 angular-ui laravel-api web
+          exit 1
+
+      # 11. Prepare report directory
       - name: Prepare reports directory
         run: mkdir -p reports
 
-      # 7. Execute Cucumber scenarios
+      # 12. Execute Cucumber scenarios against local Toolshop
       - name: Run Cucumber UI tests
         run: npx cucumber-js
 
-      # 8. Upload execution reports
+      # 13. Show application logs when a step fails
+      - name: Collect Toolshop logs on failure
+        if: failure()
+        run: |
+          if [ -d ../practice-software-testing ]; then
+            cd ../practice-software-testing
+            docker compose ps || true
+            docker compose logs --no-color --tail=200 || true
+            docker compose exec -T laravel-api sh -c \
+              'tail -n 200 /var/www/storage/logs/laravel.log 2>/dev/null || true' || true
+          fi
+
+      # 14. Upload execution reports
       - name: Upload Cucumber reports
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: cucumber-reports
           path: automation/reports/
           retention-days: 14
           if-no-files-found: warn
+
+      # 15. Stop services and remove the ephemeral database volume
+      - name: Stop Toolshop containers
+        if: always()
+        run: |
+          if [ -d ../practice-software-testing ]; then
+            cd ../practice-software-testing
+            docker compose down --volumes --remove-orphans
+          fi
