@@ -83,9 +83,13 @@ jobs:
       - name: Start Toolshop containers
         working-directory: practice-software-testing
         run: |
-          docker compose config --quiet
-          docker compose up -d --build --force-recreate mariadb laravel-api web angular-ui mailcatcher
-
+          docker compose up -d --build --force-recreate \
+           mariadb \
+           laravel-api \
+           phpmyadmin \
+           web \
+           angular-ui \
+           mailcatcher
       # 7. Wait until MariaDB accepts connections
       - name: Wait for MariaDB
         working-directory: practice-software-testing
