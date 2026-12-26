@@ -142,6 +142,28 @@ jobs:
           done
           echo "Toolshop API did not become ready in time."
           exit 1
+      - name: Diagnose Toolshop API startup
+        if: failure()
+        working-directory: practice-software-testing
+        shell: bash
+        run: |
+          echo "========== CONTAINER STATUS =========="
+          docker compose ps -a
+
+          echo "========== WEB PORT MAPPING =========="
+          docker compose port web 80 || true
+
+          echo "========== WEB LOGS =========="
+          docker compose logs --no-color --tail=150 web || true
+
+          echo "========== LARAVEL API LOGS =========="
+          docker compose logs --no-color --tail=150 laravel-api || true
+
+          echo "========== MARIADB LOGS =========="
+          docker compose logs --no-color --tail=100 mariadb || true
+
+          echo "========== LOCAL API CONNECTION =========="
+          curl -v --connect-timeout 5 http://127.0.0.1:8091/status || true
 
       # 12. Verify that the seeded customer can authenticate
       - name: Verify seeded customer login
