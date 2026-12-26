@@ -6,7 +6,7 @@ export class LoginPage extends BasePage {
   readonly passwordInput: Locator;
   readonly loginButton: Locator;
   readonly errorMessage: Locator;
-  readonly googleLoginButton: Locator;
+  // readonly googleLoginButton: Locator;
   readonly emailErrorMessage: Locator;
   readonly passwordErrorMessage: Locator;
   readonly logoutButton: Locator;
