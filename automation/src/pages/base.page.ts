@@ -49,7 +49,7 @@ export class BasePage {
 
   // Element synchronization
   async waitForVisible(locator: Locator): Promise<void> {
-    await locator.waitFor({ state: "visible" });
+    await locator.waitFor({ state: "visible", timeout: 10000 });
   }
 
   // check URL

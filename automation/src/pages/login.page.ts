@@ -9,7 +9,6 @@ export class LoginPage extends BasePage {
   // readonly googleLoginButton: Locator;
   readonly emailErrorMessage: Locator;
   readonly passwordErrorMessage: Locator;
-  readonly alertClass: Locator;
   readonly logoutButton: Locator;
   readonly navMenu: Locator;
   readonly salesOverview: Locator;
@@ -33,8 +32,6 @@ export class LoginPage extends BasePage {
 
     this.errorMessage = page.locator('[data-test="login-error"]');
 
-    this.alertClass = page.locator("div.alert.alert-danger").first();
-
     this.navMenu = page.locator('[data-test="nav-menu"]');
 
     this.salesOverview = page.getByRole("heading", {
@@ -53,20 +50,10 @@ export class LoginPage extends BasePage {
 
   // Login action
   // Login action with API response monitoring
-  async signIn(
-    email: string,
-    password: string,
-    positiveScenario: boolean,
-  ): Promise<void> {
+  async signIn(email: string, password: string): Promise<void> {
     await this.emailInput.fill(email);
     await this.passwordInput.fill(password);
     await this.loginButton.click();
-    if (!positiveScenario) {
-      await this.alertClass.waitFor({
-        state: "visible",
-        timeout: 10000,
-      });
-    }
   }
 
   //logout action

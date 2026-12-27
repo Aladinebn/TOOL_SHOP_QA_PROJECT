@@ -102,9 +102,7 @@ Then(
       return;
     }
 
-    await expect(loginPage.errorMessage).toHaveText(expectedMessage, {
-      timeout: 5000,
-    });
+    await expect(loginPage.errorMessage).toHaveText(expectedMessage);
   },
 );
 
@@ -179,7 +177,7 @@ When("I sign in using admin's credentials", async function (this: CustomWorld) {
 
   const adminPassword = requiredEnv("DEMO_ADMIN_PASSWORD");
 
-  await loginPage.signIn(adminEmail, adminPassword, true);
+  await loginPage.signIn(adminEmail, adminPassword);
 
   await loginPage.waitURL(/\/dashboard(?:\/)?(?:[?#].*)?$/);
 });
@@ -245,7 +243,7 @@ When(
 
     const loginPage = new LoginPage(this.getPage());
 
-    await loginPage.signIn(user.email, wrongPassword, false);
+    await loginPage.signIn(user.email, wrongPassword);
   },
 );
 
@@ -265,7 +263,7 @@ When(
 
     const wrongPassword = requiredEnv("BAD_PWD");
 
-    await loginPage.signIn(unknownEmail, wrongPassword, false);
+    await loginPage.signIn(unknownEmail, wrongPassword);
   },
 );
 
@@ -290,7 +288,7 @@ When(
 
     const loginPage = new LoginPage(this.getPage());
 
-    await loginPage.signIn(email, resolvedPassword, false);
+    await loginPage.signIn(email, resolvedPassword);
   },
 );
 
@@ -346,7 +344,7 @@ When(
 
     const invertedPassword = await loginPage.invertCase(user.password);
 
-    await loginPage.signIn(user.email, invertedPassword, false);
+    await loginPage.signIn(user.email, invertedPassword);
   },
 );
 
@@ -376,7 +374,7 @@ When(
     }
 
     for (let i = 0; i < attempts; i++) {
-      await loginPage.signIn(user.email, wrongPassword, false);
+      await loginPage.signIn(user.email, wrongPassword);
 
       // Wait for the authentication error to appear
       await loginPage.waitForVisible(loginPage.errorMessage);
@@ -401,7 +399,7 @@ When(
     const user = getRegisteredCustomer(this);
 
     const loginPage = new LoginPage(this.getPage());
-    await loginPage.signIn(user.email, user.password, true);
+    await loginPage.signIn(user.email, user.password);
   },
 );
 
