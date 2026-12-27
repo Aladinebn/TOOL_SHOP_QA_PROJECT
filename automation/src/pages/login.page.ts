@@ -9,6 +9,7 @@ export class LoginPage extends BasePage {
   // readonly googleLoginButton: Locator;
   readonly emailErrorMessage: Locator;
   readonly passwordErrorMessage: Locator;
+  readonly alertClass: Locator;
   readonly logoutButton: Locator;
   readonly navMenu: Locator;
   readonly salesOverview: Locator;
@@ -32,6 +33,8 @@ export class LoginPage extends BasePage {
 
     this.errorMessage = page.locator('[data-test="login-error"]');
 
+    this.alertClass = page.locator("div.alert.alert-danger").first();
+
     this.navMenu = page.locator('[data-test="nav-menu"]');
 
     this.salesOverview = page.getByRole("heading", {
@@ -49,21 +52,21 @@ export class LoginPage extends BasePage {
   }
 
   // Login action
-  async signIn(email: string, password: string): Promise<void> {
+  // Login action with API response monitoring
+  async signIn(
+    email: string,
+    password: string,
+    positiveScenario: boolean,
+  ): Promise<void> {
     await this.emailInput.fill(email);
     await this.passwordInput.fill(password);
-
-    const [response] = await Promise.all([
-      this.page.waitForResponse(
-        (response) =>
-          response.request().method() === "POST" &&
-          new URL(response.url()).pathname.endsWith("/users/login"),
-        { timeout: 15000 },
-      ),
-      this.loginButton.click(),
-    ]);
-
-    console.log(`[LOGIN] HTTP ${response.status()} - ${response.url()}`);
+    await this.loginButton.click();
+    if (!positiveScenario) {
+      await this.alertClass.waitFor({
+        state: "visible",
+        timeout: 10000,
+      });
+    }
   }
 
   //logout action

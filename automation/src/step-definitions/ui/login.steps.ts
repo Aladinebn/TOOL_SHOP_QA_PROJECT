@@ -179,7 +179,7 @@ When("I sign in using admin's credentials", async function (this: CustomWorld) {
 
   const adminPassword = requiredEnv("DEMO_ADMIN_PASSWORD");
 
-  await loginPage.signIn(adminEmail, adminPassword);
+  await loginPage.signIn(adminEmail, adminPassword, true);
 
   await loginPage.waitURL(/\/dashboard(?:\/)?(?:[?#].*)?$/);
 });
@@ -245,7 +245,7 @@ When(
 
     const loginPage = new LoginPage(this.getPage());
 
-    await loginPage.signIn(user.email, wrongPassword);
+    await loginPage.signIn(user.email, wrongPassword, false);
   },
 );
 
@@ -265,7 +265,7 @@ When(
 
     const wrongPassword = requiredEnv("BAD_PWD");
 
-    await loginPage.signIn(unknownEmail, wrongPassword);
+    await loginPage.signIn(unknownEmail, wrongPassword, false);
   },
 );
 
@@ -290,7 +290,7 @@ When(
 
     const loginPage = new LoginPage(this.getPage());
 
-    await loginPage.signIn(email, resolvedPassword);
+    await loginPage.signIn(email, resolvedPassword, false);
   },
 );
 
@@ -346,7 +346,7 @@ When(
 
     const invertedPassword = await loginPage.invertCase(user.password);
 
-    await loginPage.signIn(user.email, invertedPassword);
+    await loginPage.signIn(user.email, invertedPassword, false);
   },
 );
 
@@ -376,7 +376,7 @@ When(
     }
 
     for (let i = 0; i < attempts; i++) {
-      await loginPage.signIn(user.email, wrongPassword);
+      await loginPage.signIn(user.email, wrongPassword, false);
 
       // Wait for the authentication error to appear
       await loginPage.waitForVisible(loginPage.errorMessage);
@@ -401,8 +401,7 @@ When(
     const user = getRegisteredCustomer(this);
 
     const loginPage = new LoginPage(this.getPage());
-
-    await loginPage.signIn(user.email, user.password);
+    await loginPage.signIn(user.email, user.password, true);
   },
 );
 
