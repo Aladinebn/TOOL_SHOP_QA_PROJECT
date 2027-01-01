@@ -41,28 +41,23 @@ Current UI automation focus:
 automation/
 ├── features/
 │   └── ui/
-│       ├── home.feature
 │       └── login.feature
 │
 ├── src/
 │   ├── pages/
 │   │   ├── base.page.ts
-│   │   ├── home.page.ts
 │   │   └── login.page.ts
 │   │
 │   ├── step-definitions/
 │   │   └── ui/
-│   │       ├── home.steps.ts
 │   │       └── login.steps.ts
 │   │
 │   └── support/
 │       ├── api.ts
 │       ├── hooks.ts
-│       ├── world.ts
-│       └── world-helpers.ts
+│       └── world.ts
 │
-├── test-data/
-│   └── generated-users.jsonl
+├── test-data/           # generated-users.jsonl, created at runtime, not versioned
 │
 ├── reports/
 ├── .env                 # Local only; do not commit
@@ -88,7 +83,6 @@ Files under `src/step-definitions/` map Gherkin steps to TypeScript code. They o
 ### Page Objects
 
 - `BasePage`: common browser interactions and navigation helpers.
-- `HomePage`: homepage-specific locators and actions.
 - `LoginPage`: login form locators, authentication actions and session-related helpers.
 
 Page Objects should contain page-specific locators and browser interactions. Assertions about business expectations generally belong in step definitions.
@@ -98,7 +92,6 @@ Page Objects should contain page-specific locators and browser interactions. Ass
 - `world.ts`: defines the custom Cucumber World and scenario-scoped state, including the Playwright page, browser context, API context and generated user.
 - `hooks.ts`: launches the browser, creates a new browser context for each scenario, conditionally registers customer accounts, captures screenshots on failure and closes resources.
 - `api.ts`: creates API request contexts, registers test customers, generates unique email addresses and persists generated-user metadata.
-- `world-helpers.ts`: contains reusable helpers for accessing scenario context and test data.
 
 ## 5. API-Based Test Data Setup
 
@@ -241,11 +234,10 @@ Allure reporting is a possible future enhancement; it is not required for the cu
 
 | Tag             | Purpose                                                   |
 | --------------- | --------------------------------------------------------- |
-| `@T1`           | Priority classification used by the test suite            |
+| `@T1`           | Test level T1: critical flows (see the test plan)         |
 | `@ui`           | UI automation scenario                                    |
 | `@customer`     | Scenario requires a customer created through the API hook |
 | `@admin`        | Scenario covers administrator access                      |
-| `@security`     | Security-oriented scenario, when assigned                 |
 | `@LOGIN-TC-XXX` | Unique login test-case identifier                         |
 
 The `@customer` tag has an execution impact: the corresponding hook creates a new customer for each matching scenario execution. Each row in a `Scenario Outline` is executed as a separate scenario and therefore triggers the hook separately.
