@@ -188,16 +188,8 @@ jobs:
 
       # Run Postman API tests with Newman
       - name: Run Postman API tests
-        run: |
-          mkdir -p reports
-
-          npx newman run manual-testing/API/LOGIN.postman_collection.json \
-            --env-var "baseUrl=${API_URL}" \
-            --env-var "TU_PWD=${TU_PWD}" \
-            --env-var "BAD_PWD=${BAD_PWD}" \
-            --env-var "MAIL_DOMAIN=${MAIL_DOMAIN}" \
-            --reporters cli,junit \
-            --reporter-junit-export reports/postman-report.xml
+        run: npm run test:api
+        working-directory: automation
 
         # 13. Wait for Angular UI to serve the application
       - name: Wait for Angular UI
