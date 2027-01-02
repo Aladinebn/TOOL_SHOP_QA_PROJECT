@@ -1,7 +1,7 @@
 /**
  * Playwright API client and request context type.
  */
-import playwright, { type APIRequestContext } from "playwright";
+import { request, type APIRequestContext } from "playwright";
 
 /**
  * Node.js utility for generating unique identifiers.
@@ -60,8 +60,8 @@ export function requiredEnv(name: string): string {
  *
  * @returns A new APIRequestContext instance.
  */
-export function createApiContext(): Promise<APIRequestContext> {
-  return playwright.request.newContext({
+export async function createApiContext(): Promise<APIRequestContext> {
+  return await request.newContext({
     baseURL: requiredEnv("API_URL"),
 
     extraHTTPHeaders: {

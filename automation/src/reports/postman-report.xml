@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="LOGIN" tests="26" time="9.241">
+  <testsuite name="LOGIN-TC-004 / New User" id="c68e4746-169a-4bc0-9ea0-c3d9db3b12f7" timestamp="2027-01-02T11:55:37.038Z" tests="3" failures="0" errors="0" time="5.740">
+    <testcase name="Status code is 201" time="5.740" classname="LoginTc004NewUser"/>
+    <testcase name="Response time is within acceptable limits" time="5.740" classname="LoginTc004NewUser"/>
+    <testcase name="Response body contains expected user details" time="5.740" classname="LoginTc004NewUser"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-004 / Login User" id="cbee401a-4fb0-4b6a-b5b3-d486c2b4e6a1" timestamp="2027-01-02T11:55:37.038Z" tests="3" failures="0" errors="0" time="0.370">
+    <testcase name="Status code is 200" time="0.370" classname="LoginTc004LoginUser"/>
+    <testcase name="Response has valid JSON structure" time="0.370" classname="LoginTc004LoginUser"/>
+    <testcase name="Response time is within acceptable limits" time="0.370" classname="LoginTc004LoginUser"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-004 / User's token" id="35aed9b3-bdf0-4e6c-8e2d-800e0c029321" timestamp="2027-01-02T11:55:37.038Z" tests="3" failures="0" errors="0" time="0.258">
+    <testcase name="Status code is 200" time="0.258" classname="LoginTc004UsersToken"/>
+    <testcase name="Response time is less than 500ms" time="0.258" classname="LoginTc004UsersToken"/>
+    <testcase name="Response has valid user profile data" time="0.258" classname="LoginTc004UsersToken"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-010 / New User" id="02a67721-3f6c-4a74-8b6e-6af30ff0c765" timestamp="2027-01-02T11:55:37.038Z" tests="3" failures="0" errors="0" time="0.292">
+    <testcase name="Status code is 201" time="0.292" classname="LoginTc010NewUser"/>
+    <testcase name="Response time is within acceptable limits" time="0.292" classname="LoginTc010NewUser"/>
+    <testcase name="Response body contains expected user details" time="0.292" classname="LoginTc010NewUser"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-010 / Login User" id="5dd1ec95-e756-4a1f-a3c0-5aade266cbff" timestamp="2027-01-02T11:55:37.038Z" tests="3" failures="0" errors="0" time="0.139">
+    <testcase name="Status code is 401" time="0.139" classname="LoginTc010LoginUser"/>
+    <testcase name="Response has valid JSON structure" time="0.139" classname="LoginTc010LoginUser"/>
+    <testcase name="Response time is within acceptable limits" time="0.139" classname="LoginTc010LoginUser"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-014 / New User" id="451849de-5bf5-4048-83a9-e7c019bef3e5" timestamp="2027-01-02T11:55:37.038Z" tests="3" failures="0" errors="0" time="0.325">
+    <testcase name="Status code is 201" time="0.325" classname="LoginTc014NewUser"/>
+    <testcase name="Response time is within acceptable limits" time="0.325" classname="LoginTc014NewUser"/>
+    <testcase name="Response body contains expected user details" time="0.325" classname="LoginTc014NewUser"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-014 / Login User with Bad Password [attempt 1]" id="f367f027-343d-4105-ab54-29520e3eddae" timestamp="2027-01-02T11:55:37.038Z" tests="3" failures="0" errors="0" time="0.119">
+    <testcase name="Status code is 401" time="0.119" classname="LoginTc014LoginUserWithBadPasswordAttempt1"/>
+    <testcase name="Response has valid JSON structure" time="0.119" classname="LoginTc014LoginUserWithBadPasswordAttempt1"/>
+    <testcase name="Response time is within acceptable limits" time="0.119" classname="LoginTc014LoginUserWithBadPasswordAttempt1"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-014 / Login User with Bad Password [attempt 2]" id="e271de9a-17b6-4c13-a2f1-95ce4c74875b" timestamp="2027-01-02T11:55:37.038Z" tests="3" failures="0" errors="0" time="0.125">
+    <testcase name="Status code is 401" time="0.125" classname="LoginTc014LoginUserWithBadPasswordAttempt2"/>
+    <testcase name="Response has valid JSON structure" time="0.125" classname="LoginTc014LoginUserWithBadPasswordAttempt2"/>
+    <testcase name="Response time is within acceptable limits" time="0.125" classname="LoginTc014LoginUserWithBadPasswordAttempt2"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-014 / Login User with Bad Password [attempt 3]" id="d09ab138-96d1-44d1-8573-d063a362908a" timestamp="2027-01-02T11:55:37.038Z" tests="3" failures="0" errors="0" time="0.125">
+    <testcase name="Status code is 401" time="0.125" classname="LoginTc014LoginUserWithBadPasswordAttempt3"/>
+    <testcase name="Response has valid JSON structure" time="0.125" classname="LoginTc014LoginUserWithBadPasswordAttempt3"/>
+    <testcase name="Response time is within acceptable limits" time="0.125" classname="LoginTc014LoginUserWithBadPasswordAttempt3"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-014 / Login User with Correct Password" id="e1fe18b0-3eba-4ad0-9b76-3846830e1a51" timestamp="2027-01-02T11:55:37.038Z" tests="4" failures="0" errors="0" time="0.067">
+    <testcase name="Status code is 423 Locked (WebDAV) (RFC 4918)" time="0.067" classname="LoginTc014LoginUserWithCorrectPassword"/>
+    <testcase name="Response has valid JSON structure" time="0.067" classname="LoginTc014LoginUserWithCorrectPassword"/>
+    <testcase name="Response time is within acceptable limits" time="0.067" classname="LoginTc014LoginUserWithCorrectPassword"/>
+    <testcase name="Error message is correct" time="0.067" classname="LoginTc014LoginUserWithCorrectPassword"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-027 / New User" id="cf97ac76-dc5f-4349-a5de-31eeeda80458" timestamp="2027-01-02T11:55:37.038Z" tests="3" failures="0" errors="0" time="0.292">
+    <testcase name="Status code is 201" time="0.292" classname="LoginTc027NewUser"/>
+    <testcase name="Response time is within acceptable limits" time="0.292" classname="LoginTc027NewUser"/>
+    <testcase name="Response body contains expected user details" time="0.292" classname="LoginTc027NewUser"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-027 / Client Token" id="5443c751-f91e-4adc-a0a0-1f5db30fe4c5" timestamp="2027-01-02T11:55:37.038Z" tests="4" failures="0" errors="0" time="0.111">
+    <testcase name="Status code is 200" time="0.111" classname="LoginTc027ClientToken"/>
+    <testcase name="Response has access_token" time="0.111" classname="LoginTc027ClientToken"/>
+    <testcase name="Response has token_type" time="0.111" classname="LoginTc027ClientToken"/>
+    <testcase name="Response time is within acceptable limits" time="0.111" classname="LoginTc027ClientToken"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-027 / Logout with Token" id="fcd2ff85-e6e6-4840-a2ee-fcc9bef950cd" timestamp="2027-01-02T11:55:37.038Z" tests="2" failures="0" errors="0" time="0.100">
+    <testcase name="Status code is 200" time="0.100" classname="LoginTc027LogoutWithToken"/>
+    <testcase name="Response time is less than 500ms" time="0.100" classname="LoginTc027LogoutWithToken"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-027 / Retrieve current customer" id="f623249d-1b9d-4661-94d0-6a8a6c8a267d" timestamp="2027-01-02T11:55:37.038Z" tests="2" failures="0" errors="0" time="0.087">
+    <testcase name="Status code is 401" time="0.087" classname="LoginTc027RetrieveCurrentCustomer"/>
+    <testcase name="Response body contains message" time="0.087" classname="LoginTc027RetrieveCurrentCustomer"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-011 / Without password" id="b24e9f59-5033-47aa-8d6f-a7b89751d841" timestamp="2027-01-02T11:55:37.038Z" tests="3" failures="0" errors="0" time="0.058">
+    <testcase name="Status code is 401" time="0.058" classname="LoginTc011WithoutPassword"/>
+    <testcase name="Response has valid JSON structure" time="0.058" classname="LoginTc011WithoutPassword"/>
+    <testcase name="Response time is within acceptable limits" time="0.058" classname="LoginTc011WithoutPassword"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-011 / Without mail" id="91f32166-9d6b-4cbb-af97-8ae6bc124a2d" timestamp="2027-01-02T11:55:37.038Z" tests="3" failures="0" errors="0" time="0.060">
+    <testcase name="Status code is 401" time="0.060" classname="LoginTc011WithoutMail"/>
+    <testcase name="Response has valid JSON structure" time="0.060" classname="LoginTc011WithoutMail"/>
+    <testcase name="Response time is within acceptable limits" time="0.060" classname="LoginTc011WithoutMail"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-011 / Empty fields" id="827d7db5-9457-4fbd-9271-8b2fb29e37f0" timestamp="2027-01-02T11:55:37.038Z" tests="3" failures="0" errors="0" time="0.061">
+    <testcase name="Status code is 401" time="0.061" classname="LoginTc011EmptyFields"/>
+    <testcase name="Response has valid JSON structure" time="0.061" classname="LoginTc011EmptyFields"/>
+    <testcase name="Response time is within acceptable limits" time="0.061" classname="LoginTc011EmptyFields"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-011 / Json poorly formed" id="dbe5650a-54f6-41ca-a410-2f745d5977b3" timestamp="2027-01-02T11:55:37.038Z" tests="3" failures="0" errors="0" time="0.076">
+    <testcase name="Status code is 401" time="0.076" classname="LoginTc011JsonPoorlyFormed"/>
+    <testcase name="Response has valid JSON structure" time="0.076" classname="LoginTc011JsonPoorlyFormed"/>
+    <testcase name="Response time is within acceptable limits" time="0.076" classname="LoginTc011JsonPoorlyFormed"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-024 / Without Token" id="4d8247fb-bfeb-4473-98fc-beec4b241d60" timestamp="2027-01-02T11:55:37.038Z" tests="3" failures="0" errors="0" time="0.065">
+    <testcase name="Status code is 401" time="0.065" classname="LoginTc024WithoutToken"/>
+    <testcase name="Response time is less than 500ms" time="0.065" classname="LoginTc024WithoutToken"/>
+    <testcase name="Response has unauthorized message" time="0.065" classname="LoginTc024WithoutToken"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-024 / Invalid Token" id="a2b58408-527c-46a4-bf95-8ba511a1c11a" timestamp="2027-01-02T11:55:37.038Z" tests="3" failures="0" errors="0" time="0.057">
+    <testcase name="Status code is 401" time="0.057" classname="LoginTc024InvalidToken"/>
+    <testcase name="Response time is less than 500ms" time="0.057" classname="LoginTc024InvalidToken"/>
+    <testcase name="Response has unauthorized message" time="0.057" classname="LoginTc024InvalidToken"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-024 / Modified Token" id="88964ca5-12ca-48fd-9f49-eea581bc4b39" timestamp="2027-01-02T11:55:37.038Z" tests="3" failures="0" errors="0" time="0.059">
+    <testcase name="Status code is 401" time="0.059" classname="LoginTc024ModifiedToken"/>
+    <testcase name="Response time is less than 500ms" time="0.059" classname="LoginTc024ModifiedToken"/>
+    <testcase name="Response has unauthorized message" time="0.059" classname="LoginTc024ModifiedToken"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-028 / New User" id="effc2046-e96e-4eb3-a044-bd54f1879627" timestamp="2027-01-02T11:55:37.038Z" tests="3" failures="0" errors="0" time="0.288">
+    <testcase name="Status code is 201" time="0.288" classname="LoginTc028NewUser"/>
+    <testcase name="Response time is within acceptable limits" time="0.288" classname="LoginTc028NewUser"/>
+    <testcase name="Response body contains expected user details" time="0.288" classname="LoginTc028NewUser"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-028 / Client Token" id="b001ac11-d181-44c5-8e56-f24e49eb4045" timestamp="2027-01-02T11:55:37.038Z" tests="3" failures="0" errors="0" time="0.135">
+    <testcase name="Status code is 200" time="0.135" classname="LoginTc028ClientToken"/>
+    <testcase name="Response time is less than 500ms" time="0.135" classname="LoginTc028ClientToken"/>
+    <testcase name="Response has required fields" time="0.135" classname="LoginTc028ClientToken"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-028 / Refresh token" id="baf2bda2-80c1-400b-ae49-7e1798d620fe" timestamp="2027-01-02T11:55:37.038Z" tests="3" failures="0" errors="0" time="0.075">
+    <testcase name="Status code is 200" time="0.075" classname="LoginTc028RefreshToken"/>
+    <testcase name="Response time is less than 500ms" time="0.075" classname="LoginTc028RefreshToken"/>
+    <testcase name="Response has required fields" time="0.075" classname="LoginTc028RefreshToken"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-028 / Retrieve current customer" id="56bcdb57-216b-4b70-82b3-c853898aa56d" timestamp="2027-01-02T11:55:37.038Z" tests="5" failures="0" errors="0" time="0.082">
+    <testcase name="Status code is 200" time="0.082" classname="LoginTc028RetrieveCurrentCustomer"/>
+    <testcase name="Response contains valid user profile" time="0.082" classname="LoginTc028RetrieveCurrentCustomer"/>
+    <testcase name="Response contains address object" time="0.082" classname="LoginTc028RetrieveCurrentCustomer"/>
+    <testcase name="Response time is within acceptable limits" time="0.082" classname="LoginTc028RetrieveCurrentCustomer"/>
+    <testcase name="Content-Type is application/json" time="0.082" classname="LoginTc028RetrieveCurrentCustomer"/>
+  </testsuite>
+  <testsuite name="LOGIN-TC-028 / Retrieve current customer with old Token" id="7f9255f7-2811-4137-bd82-2ed6c16d5753" timestamp="2027-01-02T11:55:37.038Z" tests="2" failures="0" errors="0" time="0.075">
+    <testcase name="Status code is 401" time="0.075" classname="LoginTc028RetrieveCurrentCustomerWithOldToken"/>
+    <testcase name="Response body contains message" time="0.075" classname="LoginTc028RetrieveCurrentCustomerWithOldToken"/>
+  </testsuite>
+</testsuites>

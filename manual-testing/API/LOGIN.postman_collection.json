@@ -1,0 +1,1703 @@
+{
+  "info": {
+    "_postman_id": "2f1c89ca-665a-4ce9-99da-99041209e308",
+    "name": "LOGIN",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "23160704",
+    "_collection_link": "https://go.postman.co/collection/23160704-2f1c89ca-665a-4ce9-99da-99041209e308?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "LOGIN-TC-004",
+      "item": [
+        {
+          "name": "New User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within acceptable limits\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(10000);",
+                  "});",
+                  "",
+                  "pm.test(\"Response body contains expected user details\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"id\");",
+                  "    pm.expect(jsonData).to.have.property(\"first_name\", \"Test Case\");",
+                  "    pm.expect(jsonData).to.have.property(\"last_name\", \"004\");",
+                  "    pm.expect(jsonData).to.have.property(\"email\");",
+                  "    pm.expect(jsonData.email).to.include(\"testcase004\");",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "if (pm.response.code === 201 ) {",
+                  "    pm.environment.set(\"Mail_TC004\", response.email);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Test Case\",\n  \"last_name\": \"004\",\n  \"email\": \"testcase004{{$timestamp}}{{MAIL_DOMAIN}}\",\n  \"password\": \"{{TU_PWD}}\",\n  \"address\": {\n    \"street\": \"Street 1\",\n    \"house_number\": \"12\",\n    \"city\": \"City\",\n    \"state\": \"State\",\n    \"country\": \"Country\",\n    \"postal_code\": \"1234AA\"\n  },\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{API_URL}}/users/register",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            },
+            "description": "Store new user"
+          },
+          "response": []
+        },
+        {
+          "name": "Login User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Response has valid JSON structure\", function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect(response).to.have.property(\"access_token\").that.is.a(\"string\").and.not.empty;",
+                  "    pm.expect(response).to.have.property(\"token_type\", \"bearer\");",
+                  "    pm.expect(response).to.have.property(\"expires_in\").that.is.a(\"number\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within acceptable limits\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200 ) {",
+                  "    pm.environment.set(\"client_token\", response.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{Mail_TC004}}\",\n  \"password\": \"{{TU_PWD}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{API_URL}}/users/login",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "User's token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is less than 500ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has valid user profile data\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"id\");",
+                  "    pm.expect(jsonData).to.have.property(\"email\");",
+                  "    pm.expect(jsonData).to.have.property(\"first_name\");",
+                  "    pm.expect(jsonData).to.have.property(\"last_name\");",
+                  "});",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{client_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{API_URL}}/users/me",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "**L'API délivre un jeton pour des identifiants valides**\n\nDonnées:\n\nCorps JSON {email: TU_EMAIL, password: TU_PWD}\n\nEtapes:\n\n1. POST /users/login avec ce corps\n    \n2. Utiliser le jeton reçu sur GET /users/me\n    \n\nRésultat attendu:\n\nÉtape 1 : HTTP 200 ; corps avec access_token (chaîne non vide), token_type = « Bearer », expires_in (nombre). Étape 2 : HTTP 200 ; l'e-mail retourné correspond exactement à celui du compte authentifié"
+    },
+    {
+      "name": "LOGIN-TC-010",
+      "item": [
+        {
+          "name": "New User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within acceptable limits\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.test(\"Response body contains expected user details\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"id\");",
+                  "    pm.expect(jsonData).to.have.property(\"first_name\", \"Test Case\");",
+                  "    pm.expect(jsonData).to.have.property(\"last_name\", \"010\");",
+                  "    // The email is dynamic, so we check that it contains the expected prefix",
+                  "    pm.expect(jsonData.email).to.contain(\"testcase010\");",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "if (pm.response.code === 201 ) {",
+                  "    pm.environment.set(\"Mail_TC010\", response.email);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Test Case\",\n  \"last_name\": \"010\",\n  \"email\": \"testcase010{{$timestamp}}{{MAIL_DOMAIN}}\",\n  \"password\": \"{{TU_PWD}}\",\n  \"address\": {\n    \"street\": \"Street 1\",\n    \"house_number\": \"12\",\n    \"city\": \"City\",\n    \"state\": \"State\",\n    \"country\": \"Country\",\n    \"postal_code\": \"1234AA\"\n  },\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{API_URL}}/users/register",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            },
+            "description": "Store new user"
+          },
+          "response": []
+        },
+        {
+          "name": "Login User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has valid JSON structure\", function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect(response).to.have.property(\"error\").that.is.a(\"string\").and.not.empty",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within acceptable limits\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  "if (pm.response.code === 200 ) {",
+                  "    pm.environment.set(\"client_token\", response.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{Mail_TC010}}\",\n  \"password\": \"{{BAD_PWD}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{API_URL}}/users/login",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "**L'API ne délivre pas de jeton pour des identifiants erronés**\n\nDonnées: TU_EMAIL, BAD_PWD\n\nEtapes:\n\n1. POST /users/login\n    \n\nRésultat attendu: Pas de champ access_token ; statut différent de 200 (code exact à observer, REQ-Q29, seul 200 est documenté) ; aucune donnée sensible dans le corps"
+    },
+    {
+      "name": "LOGIN-TC-014",
+      "item": [
+        {
+          "name": "New User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within acceptable limits\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.test(\"Response body contains expected user details\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"id\");",
+                  "    pm.expect(jsonData).to.have.property(\"first_name\", \"Test Case\");",
+                  "    pm.expect(jsonData).to.have.property(\"last_name\", \"014\");",
+                  "    pm.expect(jsonData.email).to.contain(\"testcase014\");",
+                  "});",
+                  "",
+                  "",
+                  "const response = pm.response.json();",
+                  "if (pm.response.code === 201 ) {",
+                  "pm.environment.set(\"Mail_TC014\", response.email);}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Test Case\",\n  \"last_name\": \"014\",\n  \"email\": \"testcase014{{$timestamp}}{{MAIL_DOMAIN}}\",\n  \"password\": \"{{TU_PWD}}\",\n  \"address\": {\n    \"street\": \"Street 1\",\n    \"house_number\": \"12\",\n    \"city\": \"City\",\n    \"state\": \"State\",\n    \"country\": \"Country\",\n    \"postal_code\": \"1234AA\"\n  },\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{API_URL}}/users/register",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            },
+            "description": "Store new user"
+          },
+          "response": []
+        },
+        {
+          "name": "Login User with Bad Password [attempt 1]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has valid JSON structure\", function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect(response).to.have.property(\"error\").that.is.a(\"string\").and.not.empty",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within acceptable limits\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  "if (pm.response.code === 200 ) {",
+                  "    pm.environment.set(\"client_token\", response.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{Mail_TC014}}\",\n  \"password\": \"{{BAD_PWD}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{API_URL}}/users/login",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login User with Bad Password [attempt 2]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has valid JSON structure\", function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect(response).to.have.property(\"error\").that.is.a(\"string\").and.not.empty",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within acceptable limits\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  "if (pm.response.code === 200 ) {",
+                  "    pm.environment.set(\"client_token\", response.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{Mail_TC014}}\",\n  \"password\": \"{{BAD_PWD}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{API_URL}}/users/login",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login User with Bad Password [attempt 3]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has valid JSON structure\", function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect(response).to.have.property(\"error\").that.is.a(\"string\").and.not.empty",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within acceptable limits\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  "if (pm.response.code === 200 ) {",
+                  "    pm.environment.set(\"client_token\", response.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{Mail_TC014}}\",\n  \"password\": \"{{BAD_PWD}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{API_URL}}/users/login",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login User with Correct Password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Status code is 423 Locked (WebDAV) (RFC 4918)\", function () {",
+                  "    pm.response.to.have.status(423);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has valid JSON structure\", function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect(response).to.have.property(\"error\").that.is.a(\"string\").and.not.empty",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within acceptable limits\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is correct\", function () {",
+                  "    pm.expect(response.error).to.eql(\"Account locked, too many failed attempts. Please contact the administrator.\");",
+                  "    });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{Mail_TC014}}\",\n  \"password\": \"{{TU_PWD}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{API_URL}}/users/login",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "**Le verrouillage renvoie HTTP 423 (API)**\n\nDonnées : BAD_PWD ×3, puis TU_PWD\n\nÉtapes :\n\n1. Trois POST /users/login avec BAD_PWD (noter les statuts)\n    \n2. Un POST /users/login avec TU_PWD\n    \n\nRésultat attendu:\n\nHTTP 423, pas de jeton. Statut de la 3e réponse : à observer"
+    },
+    {
+      "name": "LOGIN-TC-027",
+      "item": [
+        {
+          "name": "New User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within acceptable limits\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.test(\"Response body contains expected user details\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"id\");",
+                  "    pm.expect(jsonData).to.have.property(\"first_name\", \"Test Case\");",
+                  "    pm.expect(jsonData).to.have.property(\"last_name\", \"027\");",
+                  "    pm.expect(jsonData).to.have.property(\"email\");",
+                  "    pm.expect(jsonData.email).to.contain(\"testcase027\");",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "if (pm.response.code === 201 ) {",
+                  "    pm.environment.set(\"Mail_TC027\", response.email);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Test Case\",\n  \"last_name\": \"027\",\n  \"email\": \"testcase027{{$timestamp}}{{MAIL_DOMAIN}}\",\n  \"password\": \"{{TU_PWD}}\",\n  \"address\": {\n    \"street\": \"Street 1\",\n    \"house_number\": \"12\",\n    \"city\": \"City\",\n    \"state\": \"State\",\n    \"country\": \"Country\",\n    \"postal_code\": \"1234AA\"\n  },\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{API_URL}}/users/register",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            },
+            "description": "Store new user"
+          },
+          "response": []
+        },
+        {
+          "name": "Client Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.environment.set(\"client_token\", response.access_token);",
+                  "",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has access_token\", function () {",
+                  "    pm.expect(response).to.have.property(\"access_token\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response has token_type\", function () {",
+                  "    pm.expect(response).to.have.property(\"token_type\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within acceptable limits\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{Mail_TC027}}\",\n  \"password\": \"{{TU_PWD}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{API_URL}}/users/login",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logout with Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is less than 500ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{client_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{API_URL}}/users/logout",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "logout"
+              ]
+            },
+            "description": "Logout - invalidate the token"
+          },
+          "response": []
+        },
+        {
+          "name": "Retrieve current customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.expect(pm.response).to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Response body contains message\", function () {",
+                  "    pm.response.to.have.jsonBody();",
+                  "    if (pm.response.code === 401) {",
+                  "        pm.expect(pm.response.json()).to.have.property(\"message\");",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{client_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{API_URL}}/users/me",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "**La déconnexion API invalide le jeton**\n\nDonnées : Jeton du compte\n\nÉtapes :\n\n1. GET /users/logout avec le jeton\n    \n2. GET /users/me avec le même jeton\n    \n\nRésultat attendu:\n\nÉtape 1 : HTTP 200 (« Successfully logged out » d'après le spec). Étape 2 : HTTP 401"
+    },
+    {
+      "name": "LOGIN-TC-011",
+      "item": [
+        {
+          "name": "Without password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has valid JSON structure\", function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect(response).to.have.property(\"error\").that.is.a(\"string\").and.not.empty",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within acceptable limits\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  "if (pm.response.code === 200 ) {",
+                  "    pm.environment.set(\"client_token\", response.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{UNKNOWN_EMAIL}}\",\n  \"password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{API_URL}}/users/login",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Without mail",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has valid JSON structure\", function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect(response).to.have.property(\"error\").that.is.a(\"string\").and.not.empty",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within acceptable limits\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  "if (pm.response.code === 200 ) {",
+                  "    pm.environment.set(\"client_token\", response.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"\",\n  \"password\": \"{{BAD_PWD}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{API_URL}}/users/login",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Empty fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has valid JSON structure\", function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect(response).to.have.property(\"error\").that.is.a(\"string\").and.not.empty",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within acceptable limits\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  "if (pm.response.code === 200 ) {",
+                  "    pm.environment.set(\"client_token\", response.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"\",\n  \"password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{API_URL}}/users/login",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Json poorly formed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has valid JSON structure\", function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect(response).to.have.property(\"error\").that.is.a(\"string\").and.not.empty",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within acceptable limits\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  "if (pm.response.code === 200 ) {",
+                  "    pm.environment.set(\"client_token\", response.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n mail: ,\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{API_URL}}/users/login",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "**L'API rejette un corps invalide**\n\nDonnées :\n\n- (a) sans password\n    \n- (b) sans email\n    \n- (c) corps vide\n    \n- (d) JSON mal formé\n    \n\nPour chaque jeu : 1. POST /users/login\n\nRésultat attendu : Pas de jeton ; statut de la famille 4xx"
+    },
+    {
+      "name": "LOGIN-TC-024",
+      "item": [
+        {
+          "name": "Without Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is less than 500ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has unauthorized message\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"message\")",
+                  "});",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{API_URL}}/users/me",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Invalid Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is less than 500ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has unauthorized message\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"message\")",
+                  "});",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "unvalidtoken",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{API_URL}}/users/me",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Modified Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is less than 500ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has unauthorized message\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"message\")",
+                  "});",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_secret_02wz}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{API_URL}}/users/me",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "**L'API refuse un appel sans jeton valide**\n\nDonnées:\n\n- (a) aucun en-tête\n    \n- (b) jeton mal formé\n    \n- (c) jeton valide dont un caractère est modifié\n    \n\nPour chaque jeu : 1. GET /users/me\n\nRésultat attendu: HTTP 401 avec le message « Unauthorized » (schéma UnauthorizedResponse) ; aucune donnée de compte"
+    },
+    {
+      "name": "LOGIN-TC-028",
+      "item": [
+        {
+          "name": "New User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within acceptable limits\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.test(\"Response body contains expected user details\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"id\");",
+                  "    pm.expect(jsonData).to.have.property(\"first_name\", \"Test Case\");",
+                  "    pm.expect(jsonData).to.have.property(\"last_name\", \"028\");",
+                  "    pm.expect(jsonData).to.have.property(\"email\").that.includes(\"testcase028\");",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "if (pm.response.code === 201 ) {",
+                  "    pm.environment.set(\"Mail_TC028\", response.email);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Test Case\",\n  \"last_name\": \"028\",\n  \"email\": \"testcase028{{$timestamp}}{{MAIL_DOMAIN}}\",\n  \"password\": \"{{TU_PWD}}\",\n  \"address\": {\n    \"street\": \"Street 1\",\n    \"house_number\": \"12\",\n    \"city\": \"City\",\n    \"state\": \"State\",\n    \"country\": \"Country\",\n    \"postal_code\": \"1234AA\"\n  },\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{API_URL}}/users/register",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            },
+            "description": "Store new user"
+          },
+          "response": []
+        },
+        {
+          "name": "Client Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.environment.set(\"client_token_TC028\", response.access_token);",
+                  "",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is less than 500ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has required fields\", function () {",
+                  "    pm.expect(response).to.have.property(\"access_token\");",
+                  "    pm.expect(response).to.have.property(\"token_type\", \"bearer\");",
+                  "    pm.expect(response).to.have.property(\"expires_in\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{Mail_TC028}}\",\n  \"password\": \"{{TU_PWD}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{API_URL}}/users/login",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set(\"client_token_TC028_refreshed\", response.access_token);",
+                  "}",
+                  "",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is less than 500ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has required fields\", function () {",
+                  "    if (pm.response.code === 200) {",
+                  "        pm.expect(response).to.have.property(\"access_token\");",
+                  "        pm.expect(response).to.have.property(\"token_type\", \"bearer\");",
+                  "        pm.expect(response).to.have.property(\"expires_in\");",
+                  "    } else {",
+                  "        pm.expect(response).to.have.property(\"message\");",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{client_token_TC028}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{API_URL}}/users/refresh",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "refresh"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Retrieve current customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.expect(pm.response).to.have.status(200);",
+                  "});",
+                  "",
+                  "",
+                  "pm.test(\"Response contains valid user profile\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"id\");",
+                  "    pm.expect(jsonData).to.have.property(\"email\");",
+                  "    pm.expect(jsonData).to.have.property(\"first_name\");",
+                  "    pm.expect(jsonData).to.have.property(\"last_name\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains address object\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"address\");",
+                  "    pm.expect(jsonData.address).to.be.an(\"object\");",
+                  "    pm.expect(jsonData.address).to.have.property(\"city\");",
+                  "    pm.expect(jsonData.address).to.have.property(\"country\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within acceptable limits\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"Content-Type is application/json\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{client_token_TC028_refreshed}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{API_URL}}/users/me",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Retrieve current customer with old Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.expect(pm.response).to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Response body contains message\", function () {",
+                  "    pm.response.to.have.jsonBody();",
+                  "    if (pm.response.code === 401) {",
+                  "        pm.expect(pm.response.json()).to.have.property(\"message\");",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{client_token_TC028}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{API_URL}}/users/me",
+              "host": [
+                "{{API_URL}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "**Le rafraîchissement du jeton délivre un nouveau jeton**\n\nDonnées : Jeton du compte\n\nEtapes:\n\n1. GET /users/refresh avec le jeton\n    \n2. GET /users/me avec le nouveau jeton\n    \n3. GET /users/me avec l'ancien jeton\n    \n\nRésultat attendu:\n\nÉtape 1 : HTTP 200 avec access_token, token_type, expires_in.\n\nÉtape 2 : HTTP 200.\n\nÉtape 3 : à observer (validité de l'ancien jeton non spécifiée)"
+    }
+  ],
+  "variable": [
+    {
+      "key": "auth_secret_02wz",
+      "secret": true
+    }
+  ]
+}

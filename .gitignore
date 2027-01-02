@@ -2,11 +2,14 @@ node_modules/
 automation/playwright-report/
 automation/test-results/
 automation/blob-report/
+dist/
 .env
 .env.*
-!.env.example
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-generated-users.jsonl
+reports/*
+!reports/.gitkeep
+test-evidence/screenshots/
+test-data/generated-users.jsonl
