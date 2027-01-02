@@ -190,6 +190,11 @@ jobs:
       - name: Run Postman API tests
         run: npm run test:api
         working-directory: automation
+        env:
+          API_URL: ${{ vars.API_URL }}
+          TU_PWD: ${{ secrets.TU_PWD }}
+          BAD_PWD: ${{ secrets.BAD_PWD }}
+          MAIL_DOMAIN: ${{ vars.MAIL_DOMAIN }}
 
         # 13. Wait for Angular UI to serve the application
       - name: Wait for Angular UI
